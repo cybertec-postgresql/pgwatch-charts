@@ -9,7 +9,7 @@
 ### Added
 
 - `values.schema.json` that rejects the removed value formats listed below ([#58](https://github.com/cybertec-postgresql/pgwatch-charts/issues/58)).
-- Optional `pgwatch.livenessProbe`, `pgwatch.readinessProbe` and `pgwatch.startupProbe` passthroughs on the pgwatch Deployment. Empty by default (no behavior change); a full probe spec enables the respective probe ([#NNN](https://github.com/cybertec-postgresql/pgwatch-charts/issues/NNN)).
+- Optional `pgwatch.livenessProbe`, `pgwatch.readinessProbe` and `pgwatch.startupProbe` passthroughs on the pgwatch Deployment. Empty by default (no behavior change); a full probe spec enables the respective probe ([#62](https://github.com/cybertec-postgresql/pgwatch-charts/pull/62)).
 
 ### Changed
 
