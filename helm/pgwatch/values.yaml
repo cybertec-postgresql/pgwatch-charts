@@ -48,6 +48,31 @@ pgwatch:
   # -- Resource requests and limits for the pgwatch deployment.
   resources: {}
 
+  # -- Liveness probe for the pgwatch container. Empty (default) renders no probe,
+  # preserving the previous behavior. Provide a full probe spec to enable it.
+  # A liveness probe is useful because the gatherer process can stay running and
+  # keep answering HTTP 200 on its metrics endpoint while no longer collecting
+  # samples, so Kubernetes never restarts it on its own. The right check is
+  # deployment-specific, so no default is shipped.
+  # Example (exec, treats a stalled metrics endpoint as unhealthy):
+  #   livenessProbe:
+  #     exec:
+  #       command:
+  #         - /bin/sh
+  #         - -c
+  #         - 'wget -q -O - http://localhost:8080/metrics | grep -q pgwatch'
+  #     initialDelaySeconds: 60
+  #     periodSeconds: 30
+  #     timeoutSeconds: 5
+  #     failureThreshold: 3
+  livenessProbe: {}
+  # -- Readiness probe for the pgwatch container. Empty (default) renders no probe.
+  # See livenessProbe above for the spec format.
+  readinessProbe: {}
+  # -- Startup probe for the pgwatch container. Empty (default) renders no probe.
+  # See livenessProbe above for the spec format.
+  startupProbe: {}
+
   # -- Web UI listen port. Must match PW_WEBADDR (default :8080). Used for containerPort and Service.
   webPort: 8080
 

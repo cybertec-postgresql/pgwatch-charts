@@ -1,0 +1,50 @@
+# Verifies the pgwatch container health-probe passthroughs:
+#   - A probe is rendered only when its value is set; an empty value (the
+#     default) renders no probe at all.
+#   - The provided spec is passed through to the container verbatim.
+#
+# This file sets livenessProbe and startupProbe but intentionally leaves
+# readinessProbe at its empty default, so a single render confirms both the
+# passthrough (liveness/startup present) and the default-off behavior
+# (readiness absent).
+#
+# Verify with:
+#   helm template pgwatch . \
+#     -f test_scenarios/template-checks/pgwatch-probes.yaml \
+#     --show-only templates/pgwatch-deployment.yaml \
+#     | grep -A10 -E 'livenessProbe|startupProbe|readinessProbe'
+#
+# Expected: the pgwatch container has a livenessProbe (exec) and a startupProbe
+# (httpGet), and no readinessProbe.
+
+pgwatch:
+  livenessProbe:
+    exec:
+      command:
+        - /bin/sh
+        - -c
+        - 'wget -q -O - http://localhost:8080/metrics | grep -q pgwatch'
+    initialDelaySeconds: 60
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  startupProbe:
+    httpGet:
+      path: /metrics
+      port: 8080
+    periodSeconds: 10
+    failureThreshold: 30
+
+  postgres:
+    credentials:
+      username: pgwatch
+      password: pgwatchtest
+    adminCredentials:
+      password: pgwatchadmin
+
+  prometheus:
+    enablePromSink: false  # not the focus; keeps the render minimal
+
+  grafana:
+    enableGrafana: false   # not the focus; keeps the render minimal

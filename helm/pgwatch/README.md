@@ -20,6 +20,7 @@ Grafana components, and it supports optional TimescaleDB and Grafana subcharts.
   - [Environment Variables and Config Injection](#environment-variables-and-config-injection)
   - [Monitored Database Helper Functions](#monitored-database-helper-functions)
   - [Security Contexts](#security-contexts)
+  - [Health Probes](#health-probes)
   - [Extra Resources](#extra-resources)
 - [Kubernetes Labels and Selectors](#kubernetes-labels-and-selectors)
 - [Helm Dependencies](#helm-dependencies)
@@ -352,6 +353,40 @@ pgwatch:
             cpu: "200m"
             memory: "128Mi"
 ```
+
+### Health Probes
+
+The pgwatch container exposes optional `livenessProbe`, `readinessProbe` and
+`startupProbe` passthroughs. All three are empty by default, so no probe is
+rendered and the previous behavior is preserved. Provide a full probe spec to
+enable one; the value is passed straight through to the container, so any probe
+type (`exec`, `httpGet`, `tcpSocket`) and timing field is supported.
+
+A liveness probe is worth considering because the gatherer process can keep
+running and keep answering `HTTP 200` on its metrics endpoint while it has
+stopped collecting samples. In that state Kubernetes still sees the pod as
+healthy and never restarts it, so the stall is not self-healing. A probe that
+looks past "the process is up" lets Kubernetes recover automatically. The right
+check is deployment-specific, so the chart ships no default.
+
+```yaml
+pgwatch:
+  # Restart the gatherer if its metrics endpoint stops responding as expected.
+  livenessProbe:
+    exec:
+      command:
+        - /bin/sh
+        - -c
+        - 'wget -q -O - http://localhost:8080/metrics | grep -q pgwatch'
+    initialDelaySeconds: 60
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+```
+
+> The example uses the web/metrics port (`pgwatch.webPort`, default `8080`).
+> Adjust the command, probe type and timings to match what "healthy" means for
+> your deployment.
 
 ### Extra Resources
 
