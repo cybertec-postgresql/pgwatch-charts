@@ -45,6 +45,18 @@ spec:
               protocol: TCP
         {{ end }}
           command: ["/tmp/launcher.sh"]
+        {{- with .Values.pgwatch.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+        {{- end }}
+        {{- with .Values.pgwatch.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+        {{- end }}
+        {{- with .Values.pgwatch.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+        {{- end }}
           {{- include "pgwatch.containerSecurityContext" (dict "global" .Values.securityContext "component" .Values.pgwatch.securityContext) | nindent 10 }}
       volumes:
       - name: launcher

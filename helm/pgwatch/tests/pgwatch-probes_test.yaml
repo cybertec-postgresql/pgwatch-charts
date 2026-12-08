@@ -1,0 +1,34 @@
+suite: pgwatch-probes
+values:
+  - ../test_scenarios/template-checks/pgwatch-probes.yaml
+templates:
+  - templates/pgwatch-deployment.yaml
+tests:
+  - it: renders the livenessProbe passthrough on the pgwatch container
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.exec.command
+          value:
+            - /bin/sh
+            - -c
+            - 'wget -q -O - http://localhost:8080/metrics | grep -q pgwatch'
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.initialDelaySeconds
+          value: 60
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.failureThreshold
+          value: 3
+
+  - it: renders the startupProbe passthrough on the pgwatch container
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].startupProbe.httpGet.path
+          value: /metrics
+      - equal:
+          path: spec.template.spec.containers[0].startupProbe.httpGet.port
+          value: 8080
+
+  - it: renders no readinessProbe when the value is left empty (default off)
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].readinessProbe
